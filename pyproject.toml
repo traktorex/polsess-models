@@ -1,0 +1,47 @@
+# Packaging of models/ as the pip-installable `polsess-models` distribution.
+#
+# The wheel exposes the `models/` directory under the import name
+# `polsess_models` so downstream projects can load inference bundles and
+# instantiate the model architectures directly.
+
+[build-system]
+requires = ["hatchling>=1.27.0"]   # 1.26 drops the licence fields from the metadata
+build-backend = "hatchling.build"
+
+[project]
+name = "polsess-models"
+dynamic = ["version"]
+description = "Speech-separation architectures trained on PolSESS, with loaders for their checkpoints"
+readme = "README.md"
+license = "Apache-2.0 AND MIT"
+license-files = [
+    "LICENSE",
+    "models/mossformer2/LICENSE",
+    "models/mossformer2/LICENSE-FLASH-pytorch",
+    "models/tf_mossformer/LICENSE",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.8.0",
+    "speechbrain>=1.0.3",          # ConvTasNet, DPRNN, SepFormer lobes
+    "einops>=0.6.0",               # MossFormer2, TF-MossFormer
+    "rotary-embedding-torch>=0.5.3",   # MossFormer2, TF-MossFormer; `cache_if_possible` needs 0.5.3
+    "numpy",
+    "packaging",
+    "safetensors>=0.4.0",          # inference bundles
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/traktorex/polsess-models"
+
+[tool.hatch.version]
+path = "models/__init__.py"
+
+[tool.hatch.build]
+only-include = ["models"]
+
+[tool.hatch.build.targets.wheel.sources]
+"models" = "polsess_models"
