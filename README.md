@@ -4,10 +4,11 @@ Speech separation models trained on the Pol-SESS corpus, and the Python package
 that loads them.
 
 The models take a single-channel recording in which two people may speak at
-once and return one signal per speaker. They are trained on mixtures with
-background scenes, sound events and reverberation, with the clean speech of
-each speaker as the target, so they also remove background and reverberation
-from the speech they separate.
+once and return one signal per speaker. The main model is trained on mixtures
+with background scenes, sound events and reverberation, with the clean speech
+of each speaker as the target, so it also removes background and reverberation
+from the speech it separates. A second model, trained on the clean variant
+of the corpus only, is released for comparison.
 
 This repository accompanies the paper
 
@@ -52,9 +53,13 @@ recording to the next.
 | Model | Architecture | Sampling rate | Parameters | Download | Model card |
 |---|---|---|---|---|---|
 | `tf-mossformer-s-16k` | TF-MossFormer (S) | 16 kHz | 5.9 M | [zip, 22 MB](https://github.com/traktorex/polsess-models/releases/download/tf-mossformer-s-16k/tf-mossformer-s-16k.zip) | [model_cards/tf-mossformer-s-16k.md](model_cards/tf-mossformer-s-16k.md) |
+| `tf-mossformer-s-16k-c-only` | TF-MossFormer (S) | 16 kHz | 5.9 M | [zip, 22 MB](https://github.com/traktorex/polsess-models/releases/download/tf-mossformer-s-16k-c-only/tf-mossformer-s-16k-c-only.zip) | [model_cards/tf-mossformer-s-16k-c-only.md](model_cards/tf-mossformer-s-16k-c-only.md) |
 
-The second model of the paper, trained on the clean variant only, will be added
-here.
+`tf-mossformer-s-16k` is the separation model of the paper, trained on all
+variants of the corpus. `tf-mossformer-s-16k-c-only` ("C-only" in the paper)
+has the same architecture and recipe but was trained on the clean variant only;
+it is the paper's comparison model and is not meant for noisy or reverberant
+recordings.
 
 ## Long recordings
 
@@ -100,7 +105,7 @@ supported, because the package directory is renamed at build time.
 - **Model weights** (the files on the Releases page):
   [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Several of
   the datasets the training corpus is built from allow non-commercial use only;
-  each model card lists them.
+  each model card lists the datasets its model was trained on.
 
 ## Citation
 
