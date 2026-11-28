@@ -4,7 +4,9 @@ Two entry points, one per on-disk format:
 
 - ``load_model_for_inference(checkpoint.pt)`` reads a *training checkpoint* as the
   Trainer writes it: weights + optimizer + scheduler + the pickled config dict.
-  Used wherever training checkpoints are handled (evaluation, export).
+  Used wherever training checkpoints are handled (evaluation, export). Trusted
+  files only: it unpickles the checkpoint, and unpickling a crafted file runs
+  arbitrary code.
 - ``load_separator(bundle_dir)`` reads an *inference bundle*: a directory with
   ``weights.safetensors`` + ``separator.json``. Weights only, no pickle,
   self-describing. This is the format released models come in.
@@ -41,6 +43,9 @@ def load_checkpoint_file(
     ``weights_only=False`` is explicit: training checkpoints carry a pickled
     config dict (and a provenance dict), and torch 2.6+ flipped the default to
     True, which would refuse to unpickle them.
+
+    Trusted files only: unpickling runs whatever code the file carries, so pass
+    only checkpoints you made yourself or otherwise trust.
     """
     checkpoint_path = Path(checkpoint_path)
     if not checkpoint_path.exists():
@@ -109,6 +114,10 @@ def load_model_for_inference(
     loads trained weights, and sets the model to eval mode. This is the single
     entry point wherever a training checkpoint is used after training
     (evaluation, notebooks, export).
+
+    Trusted files only: the checkpoint is unpickled (``load_checkpoint_file``),
+    and a crafted file runs arbitrary code while it loads. Released models are
+    inference bundles; load those with ``load_separator``, which reads no pickle.
 
     Args:
         checkpoint_path: Path to model checkpoint file.

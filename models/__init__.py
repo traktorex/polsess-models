@@ -6,7 +6,7 @@ name ``polsess_models``): see the root ``pyproject.toml``.
 
 # Version of the polsess-models distribution (read by pyproject.toml). Bump it
 # when this package changes in a way a consumer can notice.
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 from .conv_tasnet import ConvTasNet
 from .sepformer import SepFormer

@@ -21,7 +21,7 @@ This repository accompanies the paper
 Install the package (Python 3.10 or newer; PyTorch is installed with it):
 
 ```bash
-pip install "polsess-models @ git+https://github.com/traktorex/polsess-models@polsess-models-v0.1.2"
+pip install "polsess-models @ git+https://github.com/traktorex/polsess-models@polsess-models-v0.1.3"
 ```
 
 Download a model from the [Releases](https://github.com/traktorex/polsess-models/releases)
@@ -71,9 +71,13 @@ package.
 
 ## What the package contains
 
-`polsess_models` holds the architecture code and the loader, nothing else:
+`polsess_models` holds the architecture code and the loaders, nothing else:
 
 - `load_separator(folder, device)` loads a released model;
+- `load_model_for_inference(checkpoint, device)` loads a `.pt` checkpoint
+  written by the training code. It unpickles the file, and unpickling a
+  crafted file runs arbitrary code: use it on checkpoints you trust only.
+  Released models do not need it;
 - the architectures: ConvTasNet, DPRNN and SepFormer (wrappers over
   [SpeechBrain](https://github.com/speechbrain/speechbrain)), MossFormer2 and
   TF-MossFormer. Weights are released for TF-MossFormer only.
