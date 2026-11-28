@@ -29,7 +29,12 @@ TINY = {
 CONVTASNET = {"N": 64, "B": 64, "H": 128, "P": 3, "X": 4, "R": 2, "C": 2}
 
 
+def write_meta(folder, meta):
+    (folder / "separator.json").write_text(json.dumps(meta), encoding="utf-8")
+
+
 def write_bundle(folder, model_type, model_params, model):
+    """Write a bundle into ``folder`` and return its metadata."""
     # Cloned tensors: safetensors refuses buffers that share memory, as the
     # rotary-embedding buffers do.
     state = {k: v.detach().clone().contiguous() for k, v in model.state_dict().items()}
@@ -41,7 +46,8 @@ def write_bundle(folder, model_type, model_params, model):
         "sample_rate": 16000,
         "n_src": 2,
     }
-    (folder / "separator.json").write_text(json.dumps(meta), encoding="utf-8")
+    write_meta(folder, meta)
+    return meta
 
 
 @pytest.mark.parametrize("model_type", sorted(TINY))
@@ -71,17 +77,13 @@ def test_missing_bundle_is_reported(tmp_path):
 def bundle(tmp_path):
     """A valid bundle and its metadata: ``(bundle_dir, meta)``."""
     torch.manual_seed(0)
-    write_bundle(tmp_path, "convtasnet", CONVTASNET, get_model("convtasnet")(**CONVTASNET))
-    return tmp_path, json.loads((tmp_path / "separator.json").read_text(encoding="utf-8"))
-
-
-def rewrite_meta(bundle_dir, meta):
-    (bundle_dir / "separator.json").write_text(json.dumps(meta), encoding="utf-8")
+    meta = write_bundle(tmp_path, "convtasnet", CONVTASNET, get_model("convtasnet")(**CONVTASNET))
+    return tmp_path, meta
 
 
 def test_unknown_format_version(bundle):
     bundle_dir, meta = bundle
-    rewrite_meta(bundle_dir, {**meta, "format_version": 99})
+    write_meta(bundle_dir, {**meta, "format_version": 99})
     with pytest.raises(ValueError, match="bundle format 99"):
         load_separator(str(bundle_dir), device="cpu")
 
@@ -89,7 +91,7 @@ def test_unknown_format_version(bundle):
 def test_metadata_without_required_keys(bundle):
     bundle_dir, meta = bundle
     del meta["model_type"]
-    rewrite_meta(bundle_dir, meta)
+    write_meta(bundle_dir, meta)
     with pytest.raises(ValueError, match=r"missing required keys \['model_type'\]"):
         load_separator(str(bundle_dir), device="cpu")
 
@@ -105,14 +107,15 @@ def test_truncated_weights_name_the_file(bundle):
     """A badly copied bundle: safetensors' own exception type, wrapped."""
     bundle_dir, _ = bundle
     weights = bundle_dir / "weights.safetensors"
-    weights.write_bytes(weights.read_bytes()[: weights.stat().st_size // 2])
+    data = weights.read_bytes()
+    weights.write_bytes(data[: len(data) // 2])
     with pytest.raises(RuntimeError, match=r"weights\.safetensors: cannot be read.*truncated or corrupt"):
         load_separator(str(bundle_dir), device="cpu")
 
 
 def test_unknown_architecture_names_both_versions(bundle):
     bundle_dir, meta = bundle
-    rewrite_meta(bundle_dir, {**meta, "model_type": "from_the_future", "polsess_models_version": "9.0.0"})
+    write_meta(bundle_dir, {**meta, "model_type": "from_the_future", "polsess_models_version": "9.0.0"})
     with pytest.raises(ValueError, match=r"Unknown model type.*9\.0\.0.*installed"):
         load_separator(str(bundle_dir), device="cpu")
 
@@ -121,14 +124,14 @@ def test_unknown_architecture_names_both_versions(bundle):
 def test_mamba_bundle_names_the_missing_family(bundle, model_type):
     """No polsess-models wheel ships the Mamba family."""
     bundle_dir, meta = bundle
-    rewrite_meta(bundle_dir, {**meta, "model_type": model_type, "model_params": {}})
+    write_meta(bundle_dir, {**meta, "model_type": model_type, "model_params": {}})
     with pytest.raises(ValueError, match=r"Mamba family.*not part of the polsess-models distribution.*installed"):
         load_separator(str(bundle_dir), device="cpu")
 
 
 def test_kwargs_the_installed_version_does_not_know(bundle):
     bundle_dir, meta = bundle
-    rewrite_meta(bundle_dir, {
+    write_meta(bundle_dir, {
         **meta, "polsess_models_version": "9.0.0",
         "model_params": {**CONVTASNET, "knob_from_the_future": 1},
     })
@@ -138,6 +141,6 @@ def test_kwargs_the_installed_version_does_not_know(bundle):
 
 def test_weights_that_do_not_fit_the_architecture(bundle):
     bundle_dir, meta = bundle
-    rewrite_meta(bundle_dir, {**meta, "model_params": {**CONVTASNET, "N": 32}})
+    write_meta(bundle_dir, {**meta, "model_params": {**CONVTASNET, "N": 32}})
     with pytest.raises(RuntimeError, match="size mismatch"):
         load_separator(str(bundle_dir), device="cpu")
