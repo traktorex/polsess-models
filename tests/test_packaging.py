@@ -5,8 +5,9 @@ here builds the wheel, installs it into a new virtual environment and loads a
 bundle from there, with this checkout out of reach: it catches a file left out
 of the wheel, an absolute import that only works in the checkout, and a version
 the build cannot read. It runs offline: the new environment borrows torch and
-the other dependencies from the one running pytest, so the dependency list in
-``pyproject.toml`` is not exercised here.
+the other dependencies from the site-packages of the one running pytest (not
+from a user site), so the dependency list in ``pyproject.toml`` is not
+exercised here.
 """
 
 import os

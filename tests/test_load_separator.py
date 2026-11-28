@@ -84,7 +84,7 @@ def bundle(tmp_path):
 def test_unknown_format_version(bundle):
     bundle_dir, meta = bundle
     write_meta(bundle_dir, {**meta, "format_version": 99})
-    with pytest.raises(ValueError, match="bundle format 99"):
+    with pytest.raises(ValueError, match=r"separator\.json: bundle format 99"):
         load_separator(str(bundle_dir), device="cpu")
 
 
@@ -92,7 +92,7 @@ def test_metadata_without_required_keys(bundle):
     bundle_dir, meta = bundle
     del meta["model_type"]
     write_meta(bundle_dir, meta)
-    with pytest.raises(ValueError, match=r"missing required keys \['model_type'\]"):
+    with pytest.raises(ValueError, match=r"separator\.json: missing required keys \['model_type'\]"):
         load_separator(str(bundle_dir), device="cpu")
 
 
@@ -141,6 +141,9 @@ def test_kwargs_the_installed_version_does_not_know(bundle):
 
 def test_weights_that_do_not_fit_the_architecture(bundle):
     bundle_dir, meta = bundle
-    write_meta(bundle_dir, {**meta, "model_params": {**CONVTASNET, "N": 32}})
-    with pytest.raises(RuntimeError, match="size mismatch"):
+    write_meta(bundle_dir, {
+        **meta, "polsess_models_version": "9.0.0",
+        "model_params": {**CONVTASNET, "N": 32},
+    })
+    with pytest.raises(RuntimeError, match=r"size mismatch.*9\.0\.0.*installed"):
         load_separator(str(bundle_dir), device="cpu")
