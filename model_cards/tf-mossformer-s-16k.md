@@ -86,7 +86,7 @@ non-commercial use only, which is why the weights carry the same restriction.
 
 | Dataset | Used for | Licence |
 |---|---|---|
-| Polish Read Speech corpus (CLARIN-PL) | speech | to be confirmed |
+| Polish Read Speech corpus (CLARIN-PL) | speech | CC BY 3.0 per the CLARIN-PL repository record ([hdl.handle.net/11321/236](http://hdl.handle.net/11321/236)); the authors' licence file states CLARIN PUB+BY+INF+NORED |
 | Multilingual LibriSpeech (Polish, French, Spanish, Italian, Portuguese) | speech | CC BY 4.0 |
 | LibriSpeech | speech | CC BY 4.0 |
 | TUT Acoustic Scenes 2017 | background scenes | Tampere University licence, non-commercial use only |

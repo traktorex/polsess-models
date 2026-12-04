@@ -160,8 +160,11 @@ def load_separator(
 
     Returns ``(model in eval mode, metadata)``; the metadata is the parsed
     ``separator.json`` (``sample_rate``, ``n_src``, ``model_type``, provenance).
-    The model maps ``[batch, time]`` at ``sample_rate`` to ``[batch, n_src, time]``
-    (SepFormer trims a sample at some input lengths).
+    The model takes ``[batch, time]`` at ``sample_rate``. A model with more than
+    one output returns ``[batch, n_src, time]``; a model with one output
+    (``n_src`` 1) returns ``[batch, time]``, with no source axis. The model is
+    returned as built: the loader adds no axis. (SepFormer trims a sample at
+    some input lengths.)
 
     Every failure is loud: a directory that is not a bundle, a bundle format
     this version does not know, metadata without the required keys, an

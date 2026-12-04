@@ -21,7 +21,7 @@ This repository accompanies the paper
 Install the package (Python 3.10 or newer; PyTorch is installed with it):
 
 ```bash
-pip install "polsess-models @ git+https://github.com/traktorex/polsess-models@polsess-models-v0.1.3"
+pip install "polsess-models @ git+https://github.com/traktorex/polsess-models@polsess-models-v0.1.4"
 ```
 
 Download a model from the [Releases](https://github.com/traktorex/polsess-models/releases)
@@ -36,13 +36,17 @@ model, info = load_separator("tf-mossformer-s-16k", device="cuda")   # the unpac
 
 mixture = torch.randn(1, 32000, device="cuda")   # [batch, time]: mono audio at info["sample_rate"]
 with torch.no_grad():
-    estimates = model(mixture)                    # [batch, info["n_src"], time]
+    estimates = model(mixture)                    # [batch, 2, time]: two signals
 ```
 
 `info` is the content of `separator.json`: the sampling rate the model expects
 (`sample_rate`), the number of output signals (`n_src`), the architecture and
 its parameters, and the epoch and validation score of the checkpoint the weights
 come from. `device="cpu"` works as well.
+
+A model with more than one output, as both released models are, returns
+`[batch, n_src, time]`; a model with one output (`n_src` 1) returns
+`[batch, time]`, with no source axis.
 
 Input must be mono and at the model's sampling rate; resample it first if it is
 not. The order of the two output signals is arbitrary and may differ from one

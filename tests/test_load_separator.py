@@ -14,7 +14,7 @@ import pytest
 import torch
 from safetensors.torch import save_file
 
-from models import MAMBA_MODELS, get_model
+from models import MAMBA_AVAILABLE, MAMBA_MODELS, get_model
 from models.inference import load_separator
 
 TINY = {
@@ -120,6 +120,7 @@ def test_unknown_architecture_names_both_versions(bundle):
         load_separator(str(bundle_dir), device="cpu")
 
 
+@pytest.mark.skipif(MAMBA_AVAILABLE, reason="a source tree that carries the Mamba family loads these")
 @pytest.mark.parametrize("model_type", MAMBA_MODELS)
 def test_mamba_bundle_names_the_missing_family(bundle, model_type):
     """No polsess-models wheel ships the Mamba family."""
