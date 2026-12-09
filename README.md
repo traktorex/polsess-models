@@ -92,7 +92,7 @@ been released; it builds on a copy of
 [TF-Locoformer](https://github.com/merlresearch/tf-locoformer). The package was
 tested with PyTorch 2.14.
 
-The training code is not part of this repository.
+The training code is in a separate repository: [polsess-training](https://github.com/traktorex/polsess-training).
 
 ## Running the tests
 
